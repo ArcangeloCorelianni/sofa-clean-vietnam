@@ -690,5 +690,249 @@
     });
 </script>
 
+<!-- ===== POPUP: НАПОМИНАНИЕ ОБ ОПЛАТЕ + РЕКЛАМА САЙТА ===== -->
+<div id="hostingPopup" style="
+    display: none;
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    bottom: 20px;
+    background: rgba(255,255,255,0.98);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid #1e88e5;
+    border-radius: 24px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+    z-index: 99999;
+    padding: 40px 20px;
+    font-family: 'Montserrat', sans-serif;
+    color: #2c3e50;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    overflow-y: auto;
+">
+    <div style="width: 100%; max-width: 700px; position: relative;">
+        <span id="closeHostingPopup" style="
+            position: absolute;
+            top: -20px;
+            right: 0;
+            cursor: pointer;
+            font-size: 2rem;
+            line-height: 1;
+            color: #999;
+            padding: 0 6px;
+            transition: color 0.3s;
+        ">&times;</span>
+
+        <h3 style="margin: 0 0 15px; font-size: 1.5rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px; color: #1565c0;">
+            Оплата хостинга сайта
+        </h3>
+
+        <p style="font-size: 0.95rem; color: #607d8b; margin: 0 0 10px; line-height: 1.5;">
+            Срок оплаты истекает через:
+        </p>
+
+        <div id="hostingCountdown" style="
+            font-size: 4rem;
+            font-weight: 800;
+            color: #1e88e5;
+            margin-bottom: 20px;
+            letter-spacing: 6px;
+            line-height: 1;
+        ">03:00</div>
+
+        <p id="hostingPopupMsg" style="font-size: 0.9rem; color: #607d8b; margin: 0 auto 25px; line-height: 1.6; max-width: 520px;">
+            После окончания срока сайт перестанет работать. Оставьте заявку — мы свяжемся с вами и поможем продлить работу сайта.
+        </p>
+
+        <!-- Реклама: заказать сайт -->
+        <div style="
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 0 auto 25px;
+            max-width: 520px;
+        ">
+            <h4 style="margin: 0 0 8px; font-size: 1.1rem; font-weight: 700; color: #1565c0; text-transform: uppercase; letter-spacing: 1px;">
+                Понравился сайт?
+            </h4>
+            <p style="margin: 0 0 15px; font-size: 0.85rem; color: #607d8b; line-height: 1.5;">
+                Сделаем недорого такой же здесь — быстро, аккуратно и с адаптацией под мобильные.
+            </p>
+            <button id="orderSiteBtn" style="
+                display: inline-block;
+                background-color: #1e88e5;
+                color: #fff;
+                padding: 14px 30px;
+                border-radius: 50px;
+                border: 2px solid #1e88e5;
+                font-family: 'Montserrat', sans-serif;
+                font-size: 0.9rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                cursor: pointer;
+                transition: all 0.3s;
+            ">Заказать сайт</button>
+        </div>
+
+        <button id="supportRequestBtn" style="
+            display: block;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+            text-align: center;
+            background-color: #1e88e5;
+            color: #fff;
+            padding: 16px 0;
+            border-radius: 50px;
+            border: 2px solid #1e88e5;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+        ">Обратиться в поддержку</button>
+
+        <div id="hostingFormMsg" style="
+            display: none;
+            margin: 20px auto 0;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            max-width: 400px;
+        "></div>
+    </div>
+</div>
+
+<script>
+(function() {
+    // ВАЖНО: тот же SCRIPT_URL, что и у формы заявок на сайте
+    var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzx5KFXhCB9zauBitCsyoWFBNFM08PAJJ1wIL1MTSM4iLg0joTu75058pQFzuNTeVA/exec';
+
+    // Показ попапа через 3 секунды
+    setTimeout(function() {
+        var popup = document.getElementById('hostingPopup');
+        if (popup) {
+            popup.style.display = 'flex';
+            startCountdown(180);
+        }
+    }, 3000);
+
+    // Закрытие
+    document.getElementById('closeHostingPopup').addEventListener('click', function() {
+        document.getElementById('hostingPopup').style.display = 'none';
+        if (window.hostingInterval) clearInterval(window.hostingInterval);
+    });
+
+    // Таймер
+    function startCountdown(seconds) {
+        var countdownEl = document.getElementById('hostingCountdown');
+        var remaining = seconds;
+        function updateDisplay() {
+            var min = Math.floor(remaining / 60);
+            var sec = remaining % 60;
+            countdownEl.textContent = String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+        }
+        updateDisplay();
+        window.hostingInterval = setInterval(function() {
+            remaining--;
+            if (remaining < 0) {
+                clearInterval(window.hostingInterval);
+                countdownEl.textContent = '00:00';
+                countdownEl.style.color = '#c0392b';
+                var msg = document.getElementById('hostingPopupMsg');
+                if (msg) {
+                    msg.textContent = 'Срок оплаты истёк. Сайт может перестать работать. Оставьте заявку в поддержку.';
+                    msg.style.color = '#c0392b';
+                }
+                return;
+            }
+            updateDisplay();
+        }, 1000);
+    }
+
+    // Универсальная отправка заявки в Google Sheets
+    async function sendRequest(data, btn, successMsg) {
+        var orig = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '⏳ ОТПРАВКА...';
+        try {
+            await fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            showHostingMsg('✅ ' + successMsg, 'success');
+            btn.textContent = '✅ Отправлено';
+            setTimeout(function() {
+                document.getElementById('hostingPopup').style.display = 'none';
+                if (window.hostingInterval) clearInterval(window.hostingInterval);
+            }, 2500);
+        } catch (e) {
+            showHostingMsg('❌ Ошибка отправки. Попробуйте ещё раз.', 'error');
+            btn.disabled = false;
+            btn.textContent = orig;
+        }
+    }
+
+    // Кнопка "Обратиться в поддержку" (оплата хостинга)
+    document.getElementById('supportRequestBtn').addEventListener('click', function() {
+        sendRequest({
+            Имя: 'Клиент (попап хостинга)',
+            Контакт: 'не указан',
+            Тип_сайта: 'Оплата хостинга / поддержка',
+            Бюджет: 'Обсудим',
+            Сроки: 'Срочно',
+            Описание: 'Запрос на оплату/продление хостинга сайта. Попап сработал через 3 секунды.',
+            Источник: 'ПОПАП ОПЛАТЫ ХОСТИНГА - КНОПКА ПОДДЕРЖКИ (Нячанг)'
+        }, this, 'Заявка отправлена! Мы свяжемся с вами.');
+    });
+
+    // Кнопка "Заказать сайт" (реклама)
+    document.getElementById('orderSiteBtn').addEventListener('click', function() {
+        sendRequest({
+            Имя: 'Клиент (реклама в попапе)',
+            Контакт: 'не указан',
+            Тип_сайта: 'Заказ сайта (реклама в попапе)',
+            Бюджет: 'Обсудим',
+            Сроки: 'Обсудим',
+            Описание: 'Клиент нажал "Заказать сайт" в попапе оплаты хостинга на сайте химчистки в Нячанге.',
+            Источник: 'ПОПАП ОПЛАТЫ ХОСТИНГА - КНОПКА ЗАКАЗАТЬ САЙТ (Нячанг)'
+        }, this, 'Заявка на сайт отправлена! Мы свяжемся с вами.');
+    });
+
+    function showHostingMsg(msg, type) {
+        var el = document.getElementById('hostingFormMsg');
+        el.textContent = msg;
+        el.style.display = 'block';
+        if (type === 'success') {
+            el.style.background = 'rgba(30,136,229,0.1)';
+            el.style.color = '#1565c0';
+            el.style.border = '1px solid rgba(30,136,229,0.3)';
+        } else {
+            el.style.background = 'rgba(192,57,43,0.1)';
+            el.style.color = '#c0392b';
+            el.style.border = '1px solid rgba(192,57,43,0.3)';
+        }
+        setTimeout(function() {
+            el.style.display = 'none';
+            el.textContent = '';
+        }, 4000);
+    }
+})();
+</script>
+<!-- ===== КОНЕЦ POPUP ===== -->
+    
 </body>
 </html>
